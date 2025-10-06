@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- =========================
+       METADATA & FONTS
+       ========================= -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Matthew Schultz – Portfolio (Assignment 5)</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap CSS (5.3) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* =========================
+       THEME VARIABLES & BASE
+       ========================= */
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --muted: #4b5563;             /* light-mode muted */
+      --text: #111827;
+      --accent-warm-1: #ff8a65;     /* warm orange */
+      --accent-warm-2: #ff6b6b;     /* warm coral */
+      --accent-cool-1: #38bdf8;     /* cool cyan */
+      --accent-cool-2: #6c5ce7;     /* cool purple */
+      --border: rgba(16,24,40,0.12);
+      --focus: #2563eb;
+
+      /* Header text tokens */
+      --header-text-light: #1f2937; /* dark slate for light mode header text */
+      --header-text-dark: #ffffff;  /* white for dark mode header text */
+    }
+
+    /* DARK MODE VARIABLES (cool palette) */
+    body.dark {
+      --bg: #071022;
+      --card: #0b152b;
+      --muted: #c7d4e8;             /* stronger contrast for “gray” text in dark */
+      --text: #e6eef8;
+      --accent-warm-1: #ff8a65;
+      --accent-warm-2: #ff6b6b;
+      --accent-cool-1: #0ea5d9;
+      --accent-cool-2: #6366f1;
+      --border: rgba(255,255,255,0.14);
+      --focus: #93c5fd;
+    }
+
+    /* base layout */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--card) 70%, var(--bg)) 100%);
+      color: var(--text);
+      padding-top: 96px; /* space for fixed navbar */
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Make Bootstrap's muted/secondary text follow our tokens */
+    .text-muted, .small.text-muted, small.text-muted {
+      color: var(--muted) !important;
+    }
+
+    /* =========================
+       SPINNER
+       ========================= */
+    #spinner {
+      position: fixed;
+      inset: 0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: var(--bg);
+      z-index: 11000;
+    }
+    #spinner::after{
+      content:"";
+      width:60px;height:60px;
+      border:6px solid rgba(0,0,0,0.08);
+      border-top:6px solid var(--accent-warm-2);
+      border-radius:50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to{ transform: rotate(360deg); } }
+    body.loaded #spinner { display:none; }
+
+    /* =========================
+       NAVBAR / HEADER
+       - warm gradient in light
+       - cool gradient in dark
+       - bg-gradient (assignment)
+       - high-contrast text per theme
+       - shadow & border to separate from content
+       ========================= */
+    .navbar-custom {
+      background: linear-gradient(90deg, var(--accent-warm-1), var(--accent-warm-2));
+      box-shadow: 0 8px 22px rgba(17,24,39,0.16);
+      border-bottom: 1px solid rgba(0,0,0,0.12);
+      backdrop-filter: saturate(140%) blur(4px);
+    }
+    body.dark .navbar-custom {
+      background: linear-gradient(90deg, var(--accent-cool-1), var(--accent-cool-2));
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+
+    /* LIGHT mode: darker header text */
+    body:not(.dark) .navbar-custom,
+    body:not(.dark) .navbar-custom .navbar-brand,
+    body:not(.dark) .navbar-custom .navbar-brand h1,
+    body:not(.dark) .navbar-custom .navbar-brand small,
+    body:not(.dark) .navbar-custom .nav-link,
+    body:not(.dark) .navbar-custom .navbar-toggler {
+      color: var(--header-text-light) !important;
+      text-shadow: none;
+    }
+
+    /* DARK mode: white header text */
+    body.dark .navbar-custom,
+    body.dark .navbar-custom .navbar-brand,
+    body.dark .navbar-custom .navbar-brand h1,
+    body.dark .navbar-custom .navbar-brand small,
+    body.dark .navbar-custom .nav-link,
+    body.dark .navbar-custom .navbar-toggler {
+      color: var(--header-text-dark) !important;
+    }
+
+    .navbar-custom .navbar-brand h1 { font-family: "Poppins", sans-serif; font-size:1.1rem; margin:0; }
+    .navbar-custom .navbar-brand small { display:block; font-weight:500; opacity: .95; }
+
+    .navbar-custom .nav-link {
+      position: relative;
+      font-weight: 500;
+    }
+    /* Animated underline for hover/active */
+    .navbar-custom .nav-link::after{
+      content:"";
+      position:absolute;
+      left:0; bottom:-4px;
+      height:2px; width:100%;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .22s ease;
+      opacity:.95;
+    }
+    .navbar-custom .nav-link:hover::after,
+    .navbar-custom .nav-link.active::after{ transform: scaleX(1); }
+
+    .navbar-custom .nav-link.active { font-weight:700; }
+
+    /* Theme toggle */
+    .theme-toggle {
+      border: none;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      padding: .4rem .6rem;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25) inset;
+    }
+    body.dark .theme-toggle { background: rgba(0,0,0,0.25); color:#fff; }
+
+    /* Light-mode hamburger (dark bars) */
+    body:not(.dark) .navbar-custom .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='%231f2937' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+    }
+
+    /* =========================
+       MAIN / CARDS / TABLES
+       ========================= */
+    main.container { padding-bottom: 4rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 8px 24px rgba(16,24,40,0.10); }
+    body.dark .card:hover { box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+
+    .lead { color: color-mix(in srgb, var(--text) 87%, transparent); }
+    body.dark .lead { color: color-mix(in srgb, var(--text) 90%, transparent); }
+
+    /* Tables follow theme (fixes white background issue) */
+    .table {
+      --bs-table-bg: var(--card);
+      --bs-table-color: var(--text);
+      --bs-table-border-color: var(--border);
+      --bs-table-striped-color: var(--text);
+      --bs-table-striped-bg: color-mix(in srgb, var(--card) 90%, var(--bg) 10%);
+    }
+    body.dark .table { --bs-table-striped-bg: color-mix(in srgb, var(--card) 92%, black 8%); }
+    .table thead th {
+      background: color-mix(in srgb, var(--card) 85%, var(--bg) 15%);
+      color: var(--text);
+      font-weight:600;
+    }
+    body.dark .table thead th { background: color-mix(in srgb, var(--card) 88%, black 12%); }
+
+    /* =========================
+       MODALS — readable in both themes
+       (tinted body background + clear text)
+       ========================= */
+    .modal-content {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .modal-header, .modal-footer { border-color: var(--border); }
+    .modal-title { color: var(--text); }
+
+    .modal-body {
+      background:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--card) 96%, var(--bg) 4%),
+          color-mix(in srgb, var(--card) 92%, var(--bg) 8%)
+        );
+      border-radius: .5rem;
+    }
+    body.dark .modal-body {
+      background:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--card) 92%, black 8%),
+          color-mix(in srgb, var(--card) 88%, black 12%)
+        );
+    }
+    .modal-body p, .modal-body li, .modal-body ul { color: var(--text); }
+    .modal-body a { color: var(--accent-cool-2); text-decoration: underline; }
+    .btn-close { filter: invert(0); }
+    body.dark .btn-close { filter: invert(1); } /* visible X in dark */
+
+    /* =========================
+       FOOTER
+       ========================= */
+    footer.site-footer {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-warm-1), white 70%), color-mix(in srgb, var(--accent-warm-2), white 80%));
+      color: #fff;
+      border-top: 1px solid rgba(0,0,0,0.12);
+    }
+    body.dark footer.site-footer {
+      background: linear-gradient(135deg, var(--accent-cool-1), color-mix(in srgb, var(--accent-cool-2), black 20%));
+      color: rgba(255,255,255,0.92);
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Download + Back-to-top buttons */
+    .download-fixed {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 4.25rem;
+      z-index: 1050;
+    }
+    #toTop {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 1050;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    #toTop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Accessibility: focus ring */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 575px) {
+      .navbar-custom .navbar-brand h1 { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#mainNav" data-bs-offset="90" tabindex="0">
+
+  <!-- SPINNER -->
+  <div id="spinner"></div>
+
+  <!-- HEADER / NAVBAR -->
+  <header class="fixed-top">
+    <!-- NOTE: no 'navbar-dark' so light mode can use dark text -->
+    <nav id="mainNav" class="navbar navbar-expand-lg navbar-custom bg-gradient">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-start gap-2" href="#">
+          <div>
+            <h1 class="mb-0">Matthew Schultz</h1>
+            <small class="d-block">Applied Computer Science • NAU</small>
+          </div>
+        </a>
+
+        <!-- Theme toggle -->
+        <button class="theme-toggle ms-auto me-2" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙</button>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navCollapse" aria-controls="navCollapse" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navCollapse">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+            <li class="nav-item"><a class="nav-link" href="#summary">Summary</a></li>
+            <li class="nav-item"><a class="nav-link" href="#education">Education</a></li>
+            <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
+            <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+            <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+            <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- DOWNLOAD RESUME -->
+  <a class="btn btn-lg btn-primary download-fixed shadow" href="Matthew_Schultz_Resume.pdf" download>
+    📄 Download Resume
+  </a>
+
+  <!-- BACK TO TOP -->
+  <button id="toTop" class="btn btn-primary rounded-circle" aria-label="Back to top" title="Back to top">
+    ↑
+  </button>
+
+  <!-- MAIN CONTENT -->
+  <main id="content" class="container py-4">
+
+    <!-- SUMMARY -->
+    <section id="summary" class="mb-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="h4 card-title">Summary</h2>
+              <p class="lead mb-0">Hi! I’m <strong>Matt Schultz</strong>, a student at <em>Northern Arizona University</em> studying Applied Computer Science. Passionate about web development, problem-solving, and continuous learning.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm">
+            <div class="card-body small text-muted">
+              <p class="mb-1"><strong>Location:</strong> Flagstaff / Remote</p>
+              <p class="mb-1"><strong>Availability:</strong> Part-time • Ongoing projects</p>
+              <p class="mb-0"><strong>Focus:</strong> Frontend, JavaScript, Python</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education" class="mb-5">
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h2 class="h5 card-title mb-3">Education</h2>
+              <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Institution</th>
+                      <th>Program</th>
+                      <th class="text-end">Dates</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Northern Arizona University</td>
+                      <td>Bachelor in Applied Computer Science</td>
+                      <td class="text-end">2023 – 2027 (current)</td>
+                    </tr>
+                    <tr>
+                      <td>Florence High School</td>
+                      <td>High School Diploma</td>
+                      <td class="text-end">2014 – 2018</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="mb-5">
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h2 class="h5 card-title mb-3">Experience</h2>
+              <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Role</th>
+                      <th>Organization</th>
+                      <th class="text-end">Dates</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Web Development Student</td>
+                      <td>NAU – CS212</td>
+                      <td class="text-end">4 months (current)</td>
+                    </tr>
+                    <tr>
+                      <td>Frontend Practice</td>
+                      <td>Personal Projects</td>
+                      <td class="text-end">Ongoing</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="mb-5">
+      <h2 class="h4 mb-3">Skills</h2>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h6 mb-2">Languages</h3>
+              <ul class="list-unstyled mb-0">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                <li>Python</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h6 mb-2">Tools</h3>
+              <ul class="list-unstyled mb-0">
+                <li>GitHub</li>
+                <li>Bootstrap</li>
+                <li>VS Code</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h6 mb-2">Soft Skills</h3>
+              <ul class="list-unstyled mb-0">
+                <li>Teamwork</li>
+                <li>Problem Solving</li>
+                <li>Communication</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="mb-5">
+      <h2 class="h4 mb-3">Projects</h2>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <div class="col">
+          <div class="card h-100">
+            <img src="project-random.jpg" class="card-img-top" alt="Screenshot of random image project" style="height:200px; object-fit:cover;">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Random Project Image</h5>
+              <p class="card-text small text-muted mb-3">Frontend practice project focusing on responsive cards and accessibility.</p>
+              <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#projectModal1">Details</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card h-100">
+            <img src="project-portfolio-revamp.jpg" class="card-img-top" alt="Screenshot of portfolio revamp project" style="height:200px; object-fit:cover;">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Portfolio Revamp</h5>
+              <p class="card-text small text-muted mb-3">Design improvements using Bootstrap utilities and accessibility best practices.</p>
+              <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#projectModal2">Details</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card h-100">
+            <img src="project-responsive-gallery.jpg" class="card-img-top" alt="Screenshot of responsive gallery project" style="height:200px; object-fit:cover;">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Responsive Gallery</h5>
+              <p class="card-text small text-muted mb-3">Image gallery built with CSS Grid and progressive enhancement.</p>
+              <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#projectModal3">Details</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="mb-5">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-body">
+              <h2 class="h5 card-title">Contact</h2>
+              <p class="mb-1">Email: <a href="mailto:mbs348@nau.edu">mbs348@nau.edu</a></p>
+              <p class="mb-1">Phone: <a href="tel:5207057644">520-705-7644</a></p>
+              <p class="small text-muted mb-0">Open to internships, collaboration, and frontend work.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer py-3 bg-gradient">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-6 text-center text-md-start">
+          <small>&copy; 2025 Matthew Schultz</small>
+        </div>
+        <div class="col-md-6 text-center text-md-end">
+          <small class="text-white-50">Designed with Bootstrap • Accessible • Responsive</small>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODALS -->
+  <div class="modal fade" id="projectModal1" tabindex="-1" aria-labelledby="projectModal1Label" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="projectModal1Label">Random Project Image — Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>This project was created to practice responsive layouts and accessible images. Built with semantic HTML and Bootstrap cards.</p>
+          <ul>
+            <li>Tech: HTML, CSS, Bootstrap</li>
+            <li>Highlights: responsive card grid, clear visual hierarchy</li>
+            <li>Note: Replace placeholder images with screenshots for final submission</li>
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="projectModal2" tabindex="-1" aria-labelledby="projectModal2Label" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="projectModal2Label">Portfolio Revamp — Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>UI/UX improvements using Bootstrap utilities for spacing, typography, and card layout.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="projectModal3" tabindex="-1" aria-labelledby="projectModal3Label" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="projectModal3Label">Responsive Gallery — Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>A responsive image gallery demonstration using CSS Grid and progressive enhancement. Focus on performance and accessibility.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOTSTRAP JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* Theme toggle */
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const btn = document.querySelector('.theme-toggle');
+      btn.textContent = document.body.classList.contains('dark') ? "☀️" : "🌙";
+      const spy = bootstrap.ScrollSpy.getInstance(document.body);
+      spy && spy.refresh && spy.refresh();
+    }
+
+    /* Spinner + ScrollSpy init */
+    window.addEventListener('load', () => {
+      document.body.classList.add('loaded');
+      try {
+        bootstrap.ScrollSpy.getOrCreateInstance(document.body, { target: '#mainNav', offset: 90 });
+      } catch (e) {}
+    });
+
+    /* Smooth scroll + collapse on mobile */
+    document.querySelectorAll('#mainNav a.nav-link').forEach(link => {
+      link.addEventListener('click', function (e) {
+        if (!this.hash) return;
+        e.preventDefault();
+        const target = document.querySelector(this.hash);
+        if (!target) return;
+        const yOffset = -84;
+        const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+
+        const navCollapse = document.getElementById('navCollapse');
+        if (navCollapse && navCollapse.classList.contains('show')) {
+          bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+        }
+      });
+    });
+
+    /* Back-to-top button */
+    const toTopBtn = document.getElementById('toTop');
+    toTopBtn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        toTopBtn.classList.add('show');
+      } else {
+        toTopBtn.classList.remove('show');
+      }
+    });
+
+    /* Accessibility: show focus outline when tabbing */
+    (function() {
+      function handleFirstTab(e) {
+        if (e.key === 'Tab') {
+          document.documentElement.classList.add('user-is-tabbing');
+          window.removeEventListener('keydown', handleFirstTab);
+        }
+      }
+      window.addEventListener('keydown', handleFirstTab);
+    })();
+  </script>
+</body>
+</html>
